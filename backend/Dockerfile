@@ -29,15 +29,11 @@ RUN npm ci --only=production --ignore-scripts
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 
-# Generate Prisma client
-RUN npx prisma generate
-
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nextjs -u 1001
-
-# Change ownership of the app directory
-RUN chown -R nextjs:nodejs /app
+# Generate Prisma client, create non-root user, change ownership
+RUN npx prisma generate && \
+    addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001 && \
+    chown -R nextjs:nodejs /app
 
 # Switch to non-root user
 USER nextjs

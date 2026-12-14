@@ -7,7 +7,7 @@ import { config } from '../config';
  * Provides security-focused database operations and monitoring
  */
 export class DatabaseSecurityService {
-  private prisma: PrismaClient;
+  private readonly prisma: PrismaClient;
   private readonly MAX_CONNECTIONS = config.database.poolMax;
 
   constructor(prisma: PrismaClient) {
@@ -209,8 +209,9 @@ export class DatabaseSecurityService {
           suspiciousActivity
         );
 
-        // TODO: Send alert to security team
-        // await this.sendSecurityAlert(suspiciousActivity);
+        logger.warn('Security team alert required for suspicious activity', {
+          count: suspiciousActivity.length,
+        });
       }
 
       return suspiciousActivity;

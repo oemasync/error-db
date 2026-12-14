@@ -4,6 +4,7 @@ import { validateRequest } from '../middleware/validation.middleware';
 import { getDatabaseSecurityService } from '../services/database-security.service';
 import databaseService from '../services/database.service';
 import { z } from 'zod';
+import { logger } from '../utils/logger';
 
 const router = Router();
 
@@ -28,6 +29,7 @@ router.get('/stats', async (_req, res) => {
       data: stats,
     });
   } catch (error) {
+    logger.error('Database security stats error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to get database statistics',
@@ -49,6 +51,7 @@ router.get('/health', async (_req, res) => {
       data: healthCheck,
     });
   } catch (error) {
+    logger.error('Database security health check error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to perform security health check',
@@ -71,6 +74,7 @@ router.get('/monitor', async (_req, res) => {
       data: suspiciousActivity,
     });
   } catch (error) {
+    logger.error('Database suspicious activity monitoring error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to monitor suspicious activity',
@@ -92,6 +96,7 @@ router.post('/cleanup', async (_req, res) => {
       message: 'Database cleanup completed successfully',
     });
   } catch (error) {
+    logger.error('Database cleanup error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to perform database cleanup',
@@ -215,6 +220,7 @@ router.get(
         },
       });
     } catch (error) {
+      logger.error('Fetch audit logs error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch audit logs',
@@ -237,6 +243,7 @@ router.post('/initialize', async (_req, res) => {
       message: 'Database security features initialized successfully',
     });
   } catch (error) {
+    logger.error('Initialize database security error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to initialize database security features',
@@ -262,6 +269,7 @@ router.get('/vulnerabilities', async (_req, res) => {
       },
     });
   } catch (error) {
+    logger.error('Check database vulnerabilities error:', error);
     res.status(500).json({
       success: false,
       error: 'Failed to check for vulnerabilities',

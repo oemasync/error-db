@@ -209,7 +209,7 @@ export const securityLoggingMiddleware = (
       },
       {} as Record<string, unknown>
     ),
-    user: req.user ? { id: (req.user as unknown).id } : undefined,
+    user: req.user ? { id: (req.user as { id?: unknown }).id } : undefined,
   };
 
   // Log security-relevant requests

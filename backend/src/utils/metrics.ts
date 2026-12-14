@@ -1,5 +1,6 @@
 import client from 'prom-client';
 import { Request, Response, NextFunction } from 'express';
+import { logger } from './logger';
 
 // Create a Registry to register the metrics
 const register = new client.Registry();
@@ -176,6 +177,7 @@ export const metricsHandler = async (_req: Request, res: Response) => {
     const metrics = await register.metrics();
     res.send(metrics);
   } catch (error) {
+    logger.error('Failed to generate metrics:', error);
     res.status(500).send('Error generating metrics');
   }
 };

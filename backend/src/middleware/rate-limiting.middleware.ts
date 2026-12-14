@@ -2,6 +2,7 @@ import rateLimit from 'express-rate-limit';
 import { createClient } from 'redis';
 import { config } from '../config';
 import { logger } from '../utils/logger';
+import type { Request, Response, NextFunction } from 'express';
 
 // Redis client for distributed rate limiting
 let redisClient: ReturnType<typeof createClient> | null = null;
@@ -29,15 +30,7 @@ export const initRedisRateLimiting = async (): Promise<void> => {
   }
 };
 
-/**
- * Get the appropriate rate limit store
- */
-const getRateLimitStore = () => {
-  // For now, use memory store only (return undefined to use default memory store)
-  // Redis store requires additional dependency and configuration
-  // Return undefined to use the default in-memory store
-  return undefined as unknown; // Cast to any to avoid exactOptionalPropertyTypes issues
-};
+// Rate limiting uses the default in-memory store (Redis store needs an extra dep).
 
 /**
  * Global rate limiter for all requests
@@ -55,7 +48,6 @@ export const globalRateLimiter = rateLimit({
   },
   standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
-  store: getRateLimitStore(),
   keyGenerator: req => {
     // Use IP address + user agent for more precise rate limiting
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
@@ -97,7 +89,6 @@ export const authRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
   keyGenerator: req => {
     // Use IP + endpoint for auth rate limiting
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
@@ -145,7 +136,6 @@ export const passwordResetRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
   keyGenerator: req => {
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
     return `password-reset:${ip}`;
@@ -168,7 +158,6 @@ export const apiRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
   keyGenerator: req => {
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
     const userId = req.user?.id ? `:user:${req.user.id}` : '';
@@ -192,7 +181,6 @@ export const uploadRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
 });
 
 /**
@@ -211,7 +199,6 @@ export const searchRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
 });
 
 /**
@@ -230,7 +217,6 @@ export const adminRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
   keyGenerator: req => {
     const userId = req.user?.id ? `user:${req.user.id}` : 'anonymous';
     return `admin:${userId}:${req.path}`;
@@ -253,7 +239,6 @@ export const healthCheckRateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  store: getRateLimitStore(),
   skip: req => {
     // Skip rate limiting for internal health checks
     return req.ip === '127.0.0.1' || req.ip === '::1';
@@ -266,14 +251,13 @@ export const healthCheckRateLimiter = rateLimit({
 export const dynamicRateLimiter = (options: {
   windowMs: number;
   max: number;
-  keyGenerator?: (req) => string;
+  keyGenerator?: (req: Request) => string;
   message?: string;
 }) => {
   return rateLimit({
     ...options,
     standardHeaders: true,
     legacyHeaders: false,
-    store: getRateLimitStore(),
     handler: (req, res) => {
       logger.warn('Dynamic rate limit exceeded', {
         ip: req.ip,
@@ -298,7 +282,7 @@ export const dynamicRateLimiter = (options: {
 /**
  * Middleware to exempt certain endpoints from rate limiting
  */
-export const rateLimitExempt = (req, _res, next) => {
+export const rateLimitExempt = (req: Request, _res: Response, next: NextFunction) => {
   // Exempt health checks from rate limiting
   if (req.path === '/health' || req.path.startsWith('/api/health')) {
     return next();

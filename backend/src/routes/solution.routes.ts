@@ -11,6 +11,63 @@ import { logger } from '../utils/logger';
 
 const router = Router();
 
+const SOLUTION_AUTHOR_SELECT = {
+  author: {
+    select: { id: true, username: true, displayName: true },
+  },
+} as const;
+
+type VoteType = 'upvote' | 'downvote';
+
+/** Vote-count delta applied to a solution for a given transition. */
+function voteCountDelta(
+  voteType: VoteType,
+  action: 'add' | 'remove' | 'switch'
+): Record<string, { increment?: number; decrement?: number }> {
+  if (action === 'switch') {
+    return voteType === 'upvote'
+      ? { upvotes: { increment: 1 }, downvotes: { decrement: 1 } }
+      : { upvotes: { decrement: 1 }, downvotes: { increment: 1 } };
+  }
+  const delta = action === 'add' ? { increment: 1 } : { decrement: 1 };
+  return voteType === 'upvote' ? { upvotes: delta } : { downvotes: delta };
+}
+
+async function applyVoteTransaction(
+  solutionId: string,
+  userId: string,
+  voteType: VoteType,
+  action: 'add' | 'remove' | 'switch',
+  existingVoteId?: string
+) {
+  const voteOp =
+    action === 'add'
+      ? prisma.vote.create({
+          data: { solutionId, userId, voteType },
+        })
+      : action === 'remove'
+        ? prisma.vote.delete({
+            where: { solutionId_userId: { solutionId, userId } },
+          })
+        : prisma.vote.update({
+            where: { solutionId_userId: { solutionId, userId } },
+            data: { voteType },
+          });
+  void existingVoteId;
+  await prisma.$transaction([
+    voteOp,
+    prisma.solution.update({
+      where: { id: solutionId },
+      data: voteCountDelta(voteType, action),
+    }),
+  ]);
+  return prisma.solution.findUnique({
+    where: { id: solutionId },
+    include: SOLUTION_AUTHOR_SELECT,
+  });
+}
+
+
 // Vote on solution
 router.post(
   '/:solutionId/vote',
@@ -47,111 +104,29 @@ router.post(
       });
 
       let updatedSolution;
-
-      if (existingVote) {
-        // User has already voted, update the vote
-        if (existingVote.voteType === voteType) {
-          // Same vote type, remove the vote
-          await prisma.$transaction([
-            prisma.vote.delete({
-              where: {
-                solutionId_userId: {
-                  solutionId: solutionId as string,
-                  userId: req.user!.id,
-                },
-              },
-            }),
-            prisma.solution.update({
-              where: { id: solutionId as string },
-              data: {
-                ...(voteType === 'upvote' ? { upvotes: { decrement: 1 } } : {}),
-                ...(voteType === 'downvote'
-                  ? { downvotes: { decrement: 1 } }
-                  : {}),
-              },
-            }),
-          ]);
-
-          updatedSolution = await prisma.solution.findUnique({
-            where: { id: solutionId as string },
-            include: {
-              author: {
-                select: {
-                  id: true,
-                  username: true,
-                  displayName: true,
-                },
-              },
-            },
-          });
-        } else {
-          // Different vote type, update the vote
-          await prisma.$transaction([
-            prisma.vote.update({
-              where: {
-                solutionId_userId: {
-                  solutionId: solutionId as string,
-                  userId: req.user!.id,
-                },
-              },
-              data: { voteType },
-            }),
-            prisma.solution.update({
-              where: { id: solutionId as string },
-              data: {
-                ...(voteType === 'upvote'
-                  ? { upvotes: { increment: 1 }, downvotes: { decrement: 1 } }
-                  : { upvotes: { decrement: 1 }, downvotes: { increment: 1 } }),
-              },
-            }),
-          ]);
-
-          updatedSolution = await prisma.solution.findUnique({
-            where: { id: solutionId as string },
-            include: {
-              author: {
-                select: {
-                  id: true,
-                  username: true,
-                  displayName: true,
-                },
-              },
-            },
-          });
-        }
+      if (existingVote && existingVote.voteType === voteType) {
+        updatedSolution = await applyVoteTransaction(
+          solutionId as string,
+          req.user!.id,
+          voteType,
+          'remove',
+          existingVote.id
+        );
+      } else if (existingVote) {
+        updatedSolution = await applyVoteTransaction(
+          solutionId as string,
+          req.user!.id,
+          voteType,
+          'switch',
+          existingVote.id
+        );
       } else {
-        // New vote
-        await prisma.$transaction([
-          prisma.vote.create({
-            data: {
-              solutionId: solutionId as string,
-              userId: req.user!.id,
-              voteType,
-            },
-          }),
-          prisma.solution.update({
-            where: { id: solutionId as string },
-            data: {
-              ...(voteType === 'upvote' ? { upvotes: { increment: 1 } } : {}),
-              ...(voteType === 'downvote'
-                ? { downvotes: { increment: 1 } }
-                : {}),
-            },
-          }),
-        ]);
-
-        updatedSolution = await prisma.solution.findUnique({
-          where: { id: solutionId as string },
-          include: {
-            author: {
-              select: {
-                id: true,
-                username: true,
-                displayName: true,
-              },
-            },
-          },
-        });
+        updatedSolution = await applyVoteTransaction(
+          solutionId as string,
+          req.user!.id,
+          voteType,
+          'add'
+        );
       }
 
       return res.json({

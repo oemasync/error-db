@@ -120,11 +120,8 @@ class ElasticsearchTransport implements LogAggregationTransport {
       console.log(
         `[Elasticsearch] Would send ${logsToSend.length} logs to ${this.endpoint}`
       );
-      // await fetch(this.endpoint, {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(logsToSend),
-      // });
+      void this.endpoint;
+      void logsToSend;
     } catch (error) {
       console.error('Failed to send logs to Elasticsearch:', error);
     }
@@ -153,16 +150,9 @@ class LokiTransport implements LogAggregationTransport {
     try {
       // In a real implementation, this would send logs to Loki
       console.log(`[Loki] Would send log to ${this.endpoint}`);
-      // await fetch(this.endpoint, {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({
-      //     streams: [{
-      //       stream: { service: 'error-database-backend', environment: config.nodeEnv },
-      //       values: [[Date.now().toString(), JSON.stringify(log)]]
-      //     }]
-      //   }),
-      // });
+      void this.endpoint;
+      void config.nodeEnv;
+      void _log;
     } catch (error) {
       console.error('Failed to send logs to Loki:', error);
     }
@@ -175,7 +165,7 @@ class LokiTransport implements LogAggregationTransport {
 
 // Centralized log aggregation manager
 export class LogAggregationManager {
-  private transports: LogAggregationTransport[] = [];
+  private readonly transports: LogAggregationTransport[] = [];
 
   constructor() {
     this.initializeTransports();
@@ -245,7 +235,7 @@ export const aggregatedLogger = {
       level: 'info',
       message,
       timestamp: new Date().toISOString(),
-      ...meta,
+      ...(meta && typeof meta === 'object' ? meta : {}),
       environment: config.nodeEnv,
       service: 'error-database-backend',
     };
@@ -258,7 +248,7 @@ export const aggregatedLogger = {
       level: 'error',
       message,
       timestamp: new Date().toISOString(),
-      ...meta,
+      ...(meta && typeof meta === 'object' ? meta : {}),
       environment: config.nodeEnv,
       service: 'error-database-backend',
     };
@@ -271,7 +261,7 @@ export const aggregatedLogger = {
       level: 'warn',
       message,
       timestamp: new Date().toISOString(),
-      ...meta,
+      ...(meta && typeof meta === 'object' ? meta : {}),
       environment: config.nodeEnv,
       service: 'error-database-backend',
     };
@@ -284,7 +274,7 @@ export const aggregatedLogger = {
       level: 'debug',
       message,
       timestamp: new Date().toISOString(),
-      ...meta,
+      ...(meta && typeof meta === 'object' ? meta : {}),
       environment: config.nodeEnv,
       service: 'error-database-backend',
     };
