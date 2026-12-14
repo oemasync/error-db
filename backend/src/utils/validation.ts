@@ -6,7 +6,7 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Username validation: alphanumeric, underscore, hyphen, 3-30 chars
-const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
+const USERNAME_REGEX = /^[\w-]{3,30}$/;
 
 // Error code validation: alphanumeric, underscore, 2-50 chars
 const ERROR_CODE_REGEX = /^\w{2,50}$/;
