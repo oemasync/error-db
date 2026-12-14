@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { EditorContent, useEditor, Editor } from '@tiptap/react';
+import React, { useState } from 'react';
+import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import CharacterCount from '@tiptap/extension-character-count';
@@ -16,7 +16,6 @@ import {
   Quote,
   Code,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { Separator } from '@/components/ui/separator';
 
@@ -30,6 +29,90 @@ interface ShadcnMarkdownEditorProps {
   showCharacterCount?: boolean;
   showToolbar?: boolean;
 }
+
+const EditorToolbar = ({
+  editor,
+  showToolbar,
+  toggleBold,
+  toggleItalic,
+  toggleBulletList,
+  toggleOrderedList,
+  toggleBlockquote,
+  toggleCode,
+}: {
+  editor: ReturnType<typeof useEditor>;
+  showToolbar: boolean;
+  toggleBold: () => void;
+  toggleItalic: () => void;
+  toggleBulletList: () => void;
+  toggleOrderedList: () => void;
+  toggleBlockquote: () => void;
+  toggleCode: () => void;
+}) => {
+  if (!showToolbar || !editor) return null;
+
+  return (
+    <div className="flex items-center gap-1 p-2 border-b border-border bg-muted/30">
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('bold')}
+        onPressedChange={toggleBold}
+        aria-label="Toggle bold"
+      >
+        <Bold className="h-4 w-4" />
+      </Toggle>
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('italic')}
+        onPressedChange={toggleItalic}
+        aria-label="Toggle italic"
+      >
+        <Italic className="h-4 w-4" />
+      </Toggle>
+
+      <Separator orientation="vertical" className="mx-1 h-6" />
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('bulletList')}
+        onPressedChange={toggleBulletList}
+        aria-label="Toggle bullet list"
+      >
+        <List className="h-4 w-4" />
+      </Toggle>
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('orderedList')}
+        onPressedChange={toggleOrderedList}
+        aria-label="Toggle ordered list"
+      >
+        <ListOrdered className="h-4 w-4" />
+      </Toggle>
+
+      <Separator orientation="vertical" className="mx-1 h-6" />
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('blockquote')}
+        onPressedChange={toggleBlockquote}
+        aria-label="Toggle blockquote"
+      >
+        <Quote className="h-4 w-4" />
+      </Toggle>
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('code')}
+        onPressedChange={toggleCode}
+        aria-label="Toggle code"
+      >
+        <Code className="h-4 w-4" />
+      </Toggle>
+    </div>
+  );
+};
 
 const ShadcnMarkdownEditor: React.FC<ShadcnMarkdownEditorProps> = ({
   value,
@@ -82,6 +165,12 @@ const ShadcnMarkdownEditor: React.FC<ShadcnMarkdownEditorProps> = ({
   const currentLength = value.length;
   const charactersRemaining = maxLength ? maxLength - currentLength : undefined;
   const isOverLimit = maxLength && currentLength > maxLength;
+  let countColorClass = 'text-muted-foreground';
+  if (isOverLimit) {
+    countColorClass = 'text-red-500';
+  } else if (charactersRemaining && charactersRemaining < maxLength! * 0.2) {
+    countColorClass = 'text-yellow-500';
+  }
 
   // Toolbar actions
   const toggleBold = () => editor?.chain().focus().toggleBold().run();
@@ -94,71 +183,6 @@ const ShadcnMarkdownEditor: React.FC<ShadcnMarkdownEditorProps> = ({
     editor?.chain().focus().toggleBlockquote().run();
   const toggleCode = () => editor?.chain().focus().toggleCode().run();
 
-  const Toolbar = () => {
-    if (!showToolbar || !editor) return null;
-
-    return (
-      <div className="flex items-center gap-1 p-2 border-b border-border bg-muted/30">
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('bold')}
-          onPressedChange={toggleBold}
-          aria-label="Toggle bold"
-        >
-          <Bold className="h-4 w-4" />
-        </Toggle>
-
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('italic')}
-          onPressedChange={toggleItalic}
-          aria-label="Toggle italic"
-        >
-          <Italic className="h-4 w-4" />
-        </Toggle>
-
-        <Separator orientation="vertical" className="mx-1 h-6" />
-
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('bulletList')}
-          onPressedChange={toggleBulletList}
-          aria-label="Toggle bullet list"
-        >
-          <List className="h-4 w-4" />
-        </Toggle>
-
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('orderedList')}
-          onPressedChange={toggleOrderedList}
-          aria-label="Toggle ordered list"
-        >
-          <ListOrdered className="h-4 w-4" />
-        </Toggle>
-
-        <Separator orientation="vertical" className="mx-1 h-6" />
-
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('blockquote')}
-          onPressedChange={toggleBlockquote}
-          aria-label="Toggle blockquote"
-        >
-          <Quote className="h-4 w-4" />
-        </Toggle>
-
-        <Toggle
-          size="sm"
-          pressed={editor.isActive('code')}
-          onPressedChange={toggleCode}
-          aria-label="Toggle code"
-        >
-          <Code className="h-4 w-4" />
-        </Toggle>
-      </div>
-    );
-  };
 
   return (
     <div className={cn('shadcn-markdown-editor', className)}>
@@ -180,16 +204,7 @@ const ShadcnMarkdownEditor: React.FC<ShadcnMarkdownEditorProps> = ({
           </TabsList>
 
           {showCharacterCount && maxLength && (
-            <div
-              className={cn(
-                'text-sm font-medium',
-                isOverLimit
-                  ? 'text-red-500'
-                  : charactersRemaining && charactersRemaining < maxLength * 0.2
-                    ? 'text-yellow-500'
-                    : 'text-muted-foreground'
-              )}
-            >
+            <div className={cn('text-sm font-medium', countColorClass)}>
               {currentLength} / {maxLength}
               {isOverLimit && ` (${Math.abs(charactersRemaining!)} over limit)`}
             </div>
@@ -198,7 +213,16 @@ const ShadcnMarkdownEditor: React.FC<ShadcnMarkdownEditorProps> = ({
 
         <TabsContent value="write" className="mt-0">
           <div className="border rounded-lg overflow-hidden">
-            <Toolbar />
+            <EditorToolbar
+              editor={editor}
+              showToolbar={showToolbar}
+              toggleBold={toggleBold}
+              toggleItalic={toggleItalic}
+              toggleBulletList={toggleBulletList}
+              toggleOrderedList={toggleOrderedList}
+              toggleBlockquote={toggleBlockquote}
+              toggleCode={toggleCode}
+            />
             <EditorContent
               editor={editor}
               style={{ height: `${height}px` }}

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { api } from '@/services/api';
 import { User } from '@/types';
@@ -50,40 +50,42 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, []);
 
-  const login = async (email: string, password: string) => {
-    try {
-      setLoading(true);
-      const response = await api.login({ email, password });
-      storeLogin(response.user, response.token, response.refreshToken);
-    } catch (error) {
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const login = useCallback(
+    async (email: string, password: string) => {
+      try {
+        setLoading(true);
+        const response = await api.login({ email, password });
+        storeLogin(response.user, response.token, response.refreshToken);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setLoading, storeLogin]
+  );
 
-  const register = async (data: {
-    email: string;
-    username: string;
-    password: string;
-    displayName: string;
-  }) => {
-    try {
-      setLoading(true);
-      const response = await api.register(data);
-      storeLogin(response.user, response.token, response.refreshToken);
-    } catch (error) {
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const register = useCallback(
+    async (data: {
+      email: string;
+      username: string;
+      password: string;
+      displayName: string;
+    }) => {
+      try {
+        setLoading(true);
+        const response = await api.register(data);
+        storeLogin(response.user, response.token, response.refreshToken);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setLoading, storeLogin]
+  );
 
-  const logout = () => {
+  const logout = useCallback(() => {
     storeLogout();
-  };
+  }, [storeLogout]);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       setLoading(true);
       const response = await api.getCurrentUser();
@@ -95,21 +97,25 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         response.user.isAdmin ? 'ADMIN' : 'NOT ADMIN'
       );
     } catch (error) {
+      console.error('Failed to refresh user:', error);
       storeLogout();
     } finally {
       setLoading(false);
     }
-  };
+  }, [setLoading, setUser, storeLogout]);
 
-  const value: AuthContextType = {
-    user,
-    isAuthenticated,
-    isLoading,
-    login,
-    register,
-    logout,
-    refreshUser,
-  };
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      isAuthenticated,
+      isLoading,
+      login,
+      register,
+      logout,
+      refreshUser,
+    }),
+    [user, isAuthenticated, isLoading, login, register, logout, refreshUser]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -20,6 +20,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, Download, AlertCircle, Info, Bug, Shield } from 'lucide-react';
+const SKELETON_IDS_5 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4'];
 
 interface SystemLog {
   id: string;
@@ -178,6 +179,74 @@ const SystemLogs: React.FC = () => {
     );
   }
 
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+<div className="space-y-4">
+              {SKELETON_IDS_5.map(id => (
+                <div
+                  key={id}
+                  className="flex items-start gap-4 p-4 border rounded-lg"
+                >
+                  <Skeleton className="h-4 w-4 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <Skeleton className="h-6 w-16" />
+                </div>
+              ))}
+            </div>
+    );
+  } else if (logs.length === 0) {
+    content = (
+<div className="text-center py-8">
+              <Shield className="mx-auto h-12 w-12 text-muted-foreground" />
+              <h3 className="mt-4 text-lg font-semibold">No logs found</h3>
+              <p className="text-muted-foreground">
+                {search || level
+                  ? 'Try adjusting your search criteria'
+                  : 'No log entries yet'}
+              </p>
+            </div>
+    );
+  } else {
+    content = (
+<div className="space-y-2">
+              {logs.map(log => (
+                <div
+                  key={log.id}
+                  className="p-4 border rounded-lg hover:bg-muted/50"
+                >
+                  <div className="flex items-start gap-3">
+                    {getLevelIcon(log.level)}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        {getLevelBadge(log.level)}
+                        <span className="text-sm text-muted-foreground">
+                          {new Date(log.timestamp).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-sm mb-2">{log.message}</p>
+                      {log.context && Object.keys(log.context).length > 0 && (
+                        <details className="text-xs">
+                          <summary className="cursor-pointer text-muted-foreground">
+                            Context
+                          </summary>
+                          <pre className="mt-2 p-2 bg-muted rounded overflow-x-auto">
+                            {JSON.stringify(log.context, null, 2)}
+                          </pre>
+                        </details>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+    );
+  }
+
+
   return (
     <div className="container mx-auto py-8">
       <div className="mb-8">
@@ -237,65 +306,7 @@ const SystemLogs: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {loading ? (
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-4 p-4 border rounded-lg"
-                >
-                  <Skeleton className="h-4 w-4 rounded-full" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </div>
-                  <Skeleton className="h-6 w-16" />
-                </div>
-              ))}
-            </div>
-          ) : logs.length === 0 ? (
-            <div className="text-center py-8">
-              <Shield className="mx-auto h-12 w-12 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No logs found</h3>
-              <p className="text-muted-foreground">
-                {search || level
-                  ? 'Try adjusting your search criteria'
-                  : 'No log entries yet'}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {logs.map(log => (
-                <div
-                  key={log.id}
-                  className="p-4 border rounded-lg hover:bg-muted/50"
-                >
-                  <div className="flex items-start gap-3">
-                    {getLevelIcon(log.level)}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        {getLevelBadge(log.level)}
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(log.timestamp).toLocaleString()}
-                        </span>
-                      </div>
-                      <p className="text-sm mb-2">{log.message}</p>
-                      {log.context && Object.keys(log.context).length > 0 && (
-                        <details className="text-xs">
-                          <summary className="cursor-pointer text-muted-foreground">
-                            Context
-                          </summary>
-                          <pre className="mt-2 p-2 bg-muted rounded overflow-x-auto">
-                            {JSON.stringify(log.context, null, 2)}
-                          </pre>
-                        </details>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {content}
 
           {pagination.pages > 1 && (
             <div className="flex items-center justify-between mt-6">

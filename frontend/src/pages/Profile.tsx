@@ -27,6 +27,7 @@ import { api } from '@/services/api';
 import { UpdateProfileRequest, Solution } from '@/types';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+const SKELETON_IDS_4 = ['sk0', 'sk1', 'sk2', 'sk3'];
 
 const Profile: React.FC = () => {
   const { user } = useAuth();
@@ -99,8 +100,8 @@ const Profile: React.FC = () => {
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i}>
+          {SKELETON_IDS_4.map(id => (
+            <Card key={id}>
               <CardHeader>
                 <Skeleton className="h-6 w-3/4" />
               </CardHeader>

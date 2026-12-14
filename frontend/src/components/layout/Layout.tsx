@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +24,6 @@ import {
   Languages,
   Check,
 } from 'lucide-react';
-import { useState } from 'react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -431,19 +430,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               </h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <button type="button" className="hover:text-primary">
                     {t('common:footer.documentation')}
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <button type="button" className="hover:text-primary">
                     {t('common:footer.apiReference')}
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <button type="button" className="hover:text-primary">
                     {t('common:footer.contribute')}
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -453,19 +452,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               </h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <a href="https://github.com/oemasync/error-db" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
                     GitHub
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <button type="button" className="hover:text-primary">
                     Discord
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary">
+                  <button type="button" className="hover:text-primary">
                     Twitter
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>

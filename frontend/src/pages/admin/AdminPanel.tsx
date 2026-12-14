@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +19,6 @@ import {
   Settings,
   ChevronLeft,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 // Import admin components
 import Dashboard from './Dashboard';

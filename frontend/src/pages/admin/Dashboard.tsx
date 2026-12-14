@@ -18,6 +18,7 @@ import {
   Shield,
   Database,
 } from 'lucide-react';
+const SKELETON_IDS_8 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4', 'sk5', 'sk6', 'sk7'];
 
 interface DashboardStats {
   totalUsers: number;
@@ -81,8 +82,8 @@ const Dashboard: React.FC = () => {
     return (
       <div className="container mx-auto py-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {[...Array(8)].map((_, i) => (
-            <Card key={i}>
+          {SKELETON_IDS_8.map(id => (
+            <Card key={id}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-4 w-4" />
@@ -172,10 +173,10 @@ const Dashboard: React.FC = () => {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((card, index) => {
+        {statCards.map(card => {
           const Icon = card.icon;
           return (
-            <Card key={index}>
+            <Card key={card.title}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                   {card.title}

@@ -32,6 +32,14 @@ import toast from 'react-hot-toast';
 import EditSolutionDialog from '@/components/EditSolutionDialog';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import MarkdownEditor from '@/components/MarkdownEditor';
+const SKELETON_IDS_3 = ['sk0', 'sk1', 'sk2'];
+
+
+function severityVariant(severity: string): 'destructive' | 'default' | 'outline' {
+  if (severity === 'high' || severity === 'critical') return 'destructive';
+  if (severity === 'medium') return 'default';
+  return 'outline';
+}
 
 const ErrorDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -58,7 +66,7 @@ const ErrorDetail: React.FC = () => {
   } = useQuery({
     queryKey: ['error-detail', id],
     queryFn: async () => {
-      const response = await api.getErrorById(id!);
+      const response = await api.getErrorById(id as string);
       return response;
     },
     enabled: !!id,
@@ -84,7 +92,7 @@ const ErrorDetail: React.FC = () => {
 
   // Add solution mutation
   const addSolutionMutation = useMutation({
-    mutationFn: (data: CreateSolutionRequest) => api.addSolution(id!, data),
+    mutationFn: (data: CreateSolutionRequest) => api.addSolution(id as string, data),
     onSuccess: () => {
       setSolutionText('');
       setIsSubmitting(false);
@@ -196,8 +204,8 @@ const ErrorDetail: React.FC = () => {
         <Skeleton className="h-8 w-3/4 mb-4" />
         <Skeleton className="h-4 w-1/2 mb-8" />
         <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <Card key={i}>
+          {SKELETON_IDS_3.map(id => (
+            <Card key={id}>
               <CardHeader>
                 <Skeleton className="h-6 w-3/4" />
               </CardHeader>
@@ -252,13 +260,7 @@ const ErrorDetail: React.FC = () => {
           )}
           <Badge variant="secondary">{errorData.application.name}</Badge>
           <Badge
-            variant={
-              errorData.severity === 'high' || errorData.severity === 'critical'
-                ? 'destructive'
-                : errorData.severity === 'medium'
-                  ? 'default'
-                  : 'outline'
-            }
+            variant={severityVariant(errorData.severity)}
           >
             {errorData.severity}
           </Badge>
@@ -297,9 +299,8 @@ const ErrorDetail: React.FC = () => {
             </CardHeader>
             <CardContent>
               <ul className="list-disc list-inside space-y-1">
-                {errorData.metadata.commonCauses.map(
-                  (cause: string, index: number) => (
-                    <li key={index} className="text-muted-foreground">
+                {errorData.metadata.commonCauses.map((cause: string) => (
+                    <li key={cause} className="text-muted-foreground">
                       {cause}
                     </li>
                   )

@@ -27,6 +27,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+const SKELETON_IDS_5 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4'];
 
 interface SolutionForModeration {
   id: string;
@@ -165,83 +166,12 @@ const ContentModeration: React.FC = () => {
     );
   }
 
-  return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Content Moderation
-        </h1>
-        <p className="text-muted-foreground">
-          Review and manage user-submitted solutions
-        </p>
-      </div>
-
-      {error && (
-        <Card className="mb-6 border-destructive">
-          <CardContent className="pt-6">
-            <div className="text-destructive">{error}</div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4 items-center">
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pending">Pending Review</SelectItem>
-                <SelectItem value="verified">Verified</SelectItem>
-                <SelectItem value="reported">Reported</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {selectedSolutions.length > 0 && (
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleBulkAction('verify')}
-                >
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Verify Selected ({selectedSolutions.length})
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleBulkAction('reject')}
-                >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Reject Selected ({selectedSolutions.length})
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleBulkAction('delete')}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Selected ({selectedSolutions.length})
-                </Button>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Solutions</CardTitle>
-          <CardDescription>
-            {pagination.total} solutions found ({status} status)
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <Card key={i}>
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+<div className="space-y-4">
+              {SKELETON_IDS_5.map(id => (
+                <Card key={id}>
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
                       <Skeleton className="h-12 w-12 rounded-full" />
@@ -255,8 +185,10 @@ const ContentModeration: React.FC = () => {
                 </Card>
               ))}
             </div>
-          ) : solutions.length === 0 ? (
-            <div className="text-center py-8">
+    );
+  } else if (solutions.length === 0) {
+    content = (
+<div className="text-center py-8">
               <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No solutions found</h3>
               <p className="text-muted-foreground">
@@ -265,8 +197,10 @@ const ContentModeration: React.FC = () => {
                   : `No ${status} solutions found`}
               </p>
             </div>
-          ) : (
-            <div className="space-y-4">
+    );
+  } else {
+    content = (
+<div className="space-y-4">
               {solutions.map(solution => (
                 <Card
                   key={solution.id}
@@ -378,7 +312,84 @@ const ContentModeration: React.FC = () => {
                 </Card>
               ))}
             </div>
-          )}
+    );
+  }
+
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Content Moderation
+        </h1>
+        <p className="text-muted-foreground">
+          Review and manage user-submitted solutions
+        </p>
+      </div>
+
+      {error && (
+        <Card className="mb-6 border-destructive">
+          <CardContent className="pt-6">
+            <div className="text-destructive">{error}</div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="mb-6">
+        <CardContent className="pt-6">
+          <div className="flex flex-col sm:flex-row gap-4 items-center">
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending Review</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="reported">Reported</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {selectedSolutions.length > 0 && (
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBulkAction('verify')}
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Verify Selected ({selectedSolutions.length})
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBulkAction('reject')}
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Reject Selected ({selectedSolutions.length})
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleBulkAction('delete')}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Selected ({selectedSolutions.length})
+                </Button>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Solutions</CardTitle>
+          <CardDescription>
+            {pagination.total} solutions found ({status} status)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {content}
 
           {pagination.pages > 1 && (
             <div className="flex items-center justify-between mt-6">

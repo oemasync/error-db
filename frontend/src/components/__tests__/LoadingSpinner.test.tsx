@@ -7,7 +7,7 @@ describe('LoadingSpinner', () => {
     render(<LoadingSpinner />);
     const spinner = screen.getByRole('status');
     expect(spinner).toBeInTheDocument();
-    expect(spinner).toHaveClass('h-8 w-8');
+    expect(spinner).toHaveClass('h-6 w-6');
   });
 
   it('renders with custom size', () => {
@@ -32,5 +32,6 @@ describe('LoadingSpinner', () => {
     render(<LoadingSpinner />);
     const spinner = screen.getByRole('status');
     expect(spinner).toHaveAttribute('aria-label', 'Loading');
+    expect(spinner.tagName).toBe('OUTPUT');
   });
 });

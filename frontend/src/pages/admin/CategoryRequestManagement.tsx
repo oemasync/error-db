@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { CategoryRequest } from '@/types';
+const SKELETON_IDS_5 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4'];
 
 interface PaginationMeta {
   page: number;
@@ -207,64 +208,12 @@ const CategoryRequestManagement: React.FC = () => {
     );
   }
 
-  return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Category Request Management
-        </h1>
-        <p className="text-muted-foreground">
-          Review and manage category requests from users
-        </p>
-      </div>
-
-      {error && (
-        <Card className="mb-6 border-destructive">
-          <CardContent className="pt-6">
-            <div className="text-destructive">{error}</div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search requests..."
-                  className="pl-10"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                />
-              </div>
-            </div>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="All statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Category Requests</CardTitle>
-          <CardDescription>{pagination.total} requests found</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex items-center space-x-4">
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+<div className="space-y-4">
+              {SKELETON_IDS_5.map(id => (
+                <div key={id} className="flex items-center space-x-4">
                   <Skeleton className="h-12 w-12 rounded-full" />
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-[250px]" />
@@ -273,8 +222,10 @@ const CategoryRequestManagement: React.FC = () => {
                 </div>
               ))}
             </div>
-          ) : requests.length === 0 ? (
-            <div className="text-center py-8">
+    );
+  } else if (requests.length === 0) {
+    content = (
+<div className="text-center py-8">
               <Clock className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">No requests found</h3>
               <p className="text-muted-foreground">
@@ -283,8 +234,10 @@ const CategoryRequestManagement: React.FC = () => {
                   : 'No category requests pending review'}
               </p>
             </div>
-          ) : (
-            <div className="rounded-md border">
+    );
+  } else {
+    content = (
+<div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -373,7 +326,65 @@ const CategoryRequestManagement: React.FC = () => {
                 </TableBody>
               </Table>
             </div>
-          )}
+    );
+  }
+
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Category Request Management
+        </h1>
+        <p className="text-muted-foreground">
+          Review and manage category requests from users
+        </p>
+      </div>
+
+      {error && (
+        <Card className="mb-6 border-destructive">
+          <CardContent className="pt-6">
+            <div className="text-destructive">{error}</div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="mb-6">
+        <CardContent className="pt-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search requests..."
+                  className="pl-10"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Category Requests</CardTitle>
+          <CardDescription>{pagination.total} requests found</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {content}
 
           {pagination.pages > 1 && (
             <div className="flex items-center justify-between mt-6">

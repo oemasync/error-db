@@ -14,6 +14,7 @@ import { Search, TrendingUp, Users, Code, Shield } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/services/api';
+const SKELETON_IDS_6 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4', 'sk5'];
 
 const Home: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -117,8 +118,8 @@ const Home: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <Card key={index} className="text-center">
+            {features.map(feature => (
+              <Card key={feature.title} className="text-center">
                 <CardHeader>
                   <div className="mx-auto mb-4 bg-primary/10 p-3 rounded-full">
                     {feature.icon}
@@ -148,8 +149,8 @@ const Home: React.FC = () => {
 
           {isLoadingTrending ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
+              {SKELETON_IDS_6.map(id => (
+                <Card key={id} className="animate-pulse">
                   <CardHeader>
                     <div className="h-6 bg-muted rounded w-3/4 mb-2"></div>
                     <div className="h-4 bg-muted rounded w-1/2"></div>
