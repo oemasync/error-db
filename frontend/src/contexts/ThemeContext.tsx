@@ -4,6 +4,8 @@ import React, {
   useEffect,
   useState,
   ReactNode,
+  useCallback,
+  useMemo,
 } from 'react';
 import { useAuth } from './AuthContext';
 import { api } from '../services/api';
@@ -19,6 +21,17 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 interface ThemeProviderProps {
   children: ReactNode;
+}
+
+
+function applyFallbackTheme(setTheme: React.Dispatch<React.SetStateAction<Theme>>) {
+  const savedTheme = localStorage.getItem('theme') as Theme | null;
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (savedTheme) {
+    setTheme(savedTheme);
+  } else if (systemPrefersDark) {
+    setTheme('dark');
+  }
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
@@ -47,58 +60,18 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
               setTheme(backendTheme);
               localStorage.setItem('theme', backendTheme);
             } else {
-              // If backend has no preference, use existing localStorage value
-              const savedTheme = localStorage.getItem('theme') as Theme;
-              const systemPrefersDark = window.matchMedia(
-                '(prefers-color-scheme: dark)'
-              ).matches;
-
-              if (savedTheme) {
-                setTheme(savedTheme);
-              } else if (systemPrefersDark) {
-                setTheme('dark');
-              }
+              applyFallbackTheme(setTheme);
             }
           } catch (error) {
             console.error('Failed to fetch theme preference:', error);
-            // Fallback to localStorage if backend fetch fails
-            const savedTheme = localStorage.getItem('theme') as Theme;
-            const systemPrefersDark = window.matchMedia(
-              '(prefers-color-scheme: dark)'
-            ).matches;
-
-            if (savedTheme) {
-              setTheme(savedTheme);
-            } else if (systemPrefersDark) {
-              setTheme('dark');
-            }
+            applyFallbackTheme(setTheme);
           }
         } else {
-          // For unauthenticated users, use localStorage or system preference
-          const savedTheme = localStorage.getItem('theme') as Theme;
-          const systemPrefersDark = window.matchMedia(
-            '(prefers-color-scheme: dark)'
-          ).matches;
-
-          if (savedTheme) {
-            setTheme(savedTheme);
-          } else if (systemPrefersDark) {
-            setTheme('dark');
-          }
+          applyFallbackTheme(setTheme);
         }
       } catch (error) {
         console.error('Failed to fetch theme preference:', error);
-        // Fallback to localStorage if backend fetch fails
-        const savedTheme = localStorage.getItem('theme') as Theme;
-        const systemPrefersDark = window.matchMedia(
-          '(prefers-color-scheme: dark)'
-        ).matches;
-
-        if (savedTheme) {
-          setTheme(savedTheme);
-        } else if (systemPrefersDark) {
-          setTheme('dark');
-        }
+        applyFallbackTheme(setTheme);
       }
     };
 
@@ -126,12 +99,17 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     updateBackendTheme();
   }, [theme, isAuthenticated, user]);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
-  };
+  }, []);
+
+  const value = useMemo<ThemeContextType>(
+    () => ({ theme, toggleTheme }),
+    [theme, toggleTheme]
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

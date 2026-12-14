@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Database, Plus, Edit, Trash2, ExternalLink } from 'lucide-react';
+const SKELETON_IDS_5 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4'];
 
 interface ApplicationWithStats {
   id: string;
@@ -101,46 +102,11 @@ const ApplicationManagement: React.FC = () => {
     );
   }
 
-  return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Application Management
-        </h1>
-        <p className="text-muted-foreground">
-          Manage applications and their error codes
-        </p>
-      </div>
-
-      {error && (
-        <Card className="mb-6 border-destructive">
-          <CardContent className="pt-6">
-            <div className="text-destructive">{error}</div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h3 className="text-lg font-semibold">Applications</h3>
-              <p className="text-muted-foreground">
-                {applications.length} applications in the system
-              </p>
-            </div>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Application
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-6">
-        {loading ? (
-          [...Array(5)].map((_, i) => (
-            <Card key={i}>
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+SKELETON_IDS_5.map(id => (
+            <Card key={id}>
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
                   <Skeleton className="h-12 w-12 rounded-lg" />
@@ -153,8 +119,10 @@ const ApplicationManagement: React.FC = () => {
               </CardContent>
             </Card>
           ))
-        ) : applications.length === 0 ? (
-          <Card>
+    );
+  } else if (applications.length === 0) {
+    content = (
+<Card>
             <CardContent className="pt-6 text-center">
               <Database className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">
@@ -169,8 +137,10 @@ const ApplicationManagement: React.FC = () => {
               </Button>
             </CardContent>
           </Card>
-        ) : (
-          applications.map(application => (
+    );
+  } else {
+    content = (
+applications.map(application => (
             <Card key={application.id}>
               <CardContent className="pt-6">
                 <div className="flex items-start gap-4">
@@ -258,7 +228,48 @@ const ApplicationManagement: React.FC = () => {
               </CardContent>
             </Card>
           ))
-        )}
+    );
+  }
+
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Application Management
+        </h1>
+        <p className="text-muted-foreground">
+          Manage applications and their error codes
+        </p>
+      </div>
+
+      {error && (
+        <Card className="mb-6 border-destructive">
+          <CardContent className="pt-6">
+            <div className="text-destructive">{error}</div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="mb-6">
+        <CardContent className="pt-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-lg font-semibold">Applications</h3>
+              <p className="text-muted-foreground">
+                {applications.length} applications in the system
+              </p>
+            </div>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Application
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6">
+        {content}
       </div>
     </div>
   );

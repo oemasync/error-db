@@ -17,6 +17,15 @@ import { useTranslation } from 'react-i18next';
 import { Search, Filter, X, TrendingUp } from 'lucide-react';
 import { api } from '@/services/api';
 import { ErrorCode, Application } from '@/types';
+const SKELETON_IDS_6 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4', 'sk5'];
+
+
+
+function severityVariant(severity: string): 'destructive' | 'default' | 'outline' {
+  if (severity === 'high' || severity === 'critical') return 'destructive';
+  if (severity === 'medium') return 'default';
+  return 'outline';
+}
 
 const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -112,6 +121,132 @@ const SearchPage: React.FC = () => {
     { value: 'solutions', label: t('errors:sort.solutions') },
   ];
 
+  let resultsContent: React.ReactNode;
+  if (isLoading) {
+    resultsContent = (
+// Loading skeletons
+            <>
+              {SKELETON_IDS_6.map(id => (
+                <Card key={id}>
+                  <CardHeader>
+                    <Skeleton className="h-6 w-3/4 mb-2" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </CardContent>
+                </Card>
+              ))}
+            </>
+    );
+  } else if (error) {
+    resultsContent = (
+<Card>
+              <CardContent className="pt-6">
+                <p className="text-destructive">{t('common:errorLoading')}</p>
+              </CardContent>
+            </Card>
+    );
+  } else if (searchResults?.errors?.length === 0) {
+    resultsContent = (
+<Card>
+              <CardContent className="pt-6 text-center">
+                <p className="text-muted-foreground">
+                  {t('errors:search.noResults')}
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={clearFilters}
+                >
+                  {t('errors:search.clearAndTry')}
+                </Button>
+              </CardContent>
+            </Card>
+    );
+  } else {
+    resultsContent = (
+<>
+              <div className="text-sm text-muted-foreground">
+                {t('errors:search.results', {
+                  count:
+                    searchResults?.meta?.pagination?.total ||
+                    searchResults?.errors?.length ||
+                    0,
+                })}
+              </div>
+
+              {searchResults?.errors?.map((error: ErrorCode) => (
+                <Card
+                  key={error.id}
+                  className="hover:shadow-md transition-shadow"
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {error.application.category ? (
+                          <Badge
+                            variant="outline"
+                            className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
+                          >
+                            {error.application.category.name}
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="bg-gray-50 text-gray-500 border-gray-200 text-xs"
+                          >
+                            {t('common:error.noCategory')}
+                          </Badge>
+                        )}
+                        <Badge variant="secondary">
+                          {error.application.name}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center text-sm text-muted-foreground">
+                        <TrendingUp className="h-4 w-4 mr-1" />
+                        {error.viewCount.toLocaleString()}{' '}
+                        {t('common:error.views')}
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">
+                      <Link
+                        to={`/error/${error.id}`}
+                        className="hover:text-primary transition-colors"
+                      >
+                        {error.code}: {error.title}
+                      </Link>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground line-clamp-3 mb-4">
+                      {error.description}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <Badge
+                        variant={severityVariant(error.severity)}
+                      >
+                        {error.severity}
+                      </Badge>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <span>
+                          {error.solutionCount} {t('common:error.solutions')}
+                        </span>
+                        <span>•</span>
+                        <span>
+                          {new Date(error.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </>
+    );
+  }
+
+
   return (
     <div className="container py-8">
       <div className="max-w-4xl mx-auto">
@@ -206,128 +341,7 @@ const SearchPage: React.FC = () => {
 
         {/* Results */}
         <div className="space-y-4">
-          {isLoading ? (
-            // Loading skeletons
-            <>
-              {[...Array(6)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <Skeleton className="h-6 w-3/4 mb-2" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-full mb-2" />
-                    <Skeleton className="h-4 w-2/3" />
-                  </CardContent>
-                </Card>
-              ))}
-            </>
-          ) : error ? (
-            <Card>
-              <CardContent className="pt-6">
-                <p className="text-destructive">{t('common:errorLoading')}</p>
-              </CardContent>
-            </Card>
-          ) : searchResults?.errors?.length === 0 ? (
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="text-muted-foreground">
-                  {t('errors:search.noResults')}
-                </p>
-                <Button
-                  variant="outline"
-                  className="mt-4"
-                  onClick={clearFilters}
-                >
-                  {t('errors:search.clearAndTry')}
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              <div className="text-sm text-muted-foreground">
-                {t('errors:search.results', {
-                  count:
-                    searchResults?.meta?.pagination?.total ||
-                    searchResults?.errors?.length ||
-                    0,
-                })}
-              </div>
-
-              {searchResults?.errors?.map((error: ErrorCode) => (
-                <Card
-                  key={error.id}
-                  className="hover:shadow-md transition-shadow"
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        {error.application.category ? (
-                          <Badge
-                            variant="outline"
-                            className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
-                          >
-                            {error.application.category.name}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="bg-gray-50 text-gray-500 border-gray-200 text-xs"
-                          >
-                            {t('common:error.noCategory')}
-                          </Badge>
-                        )}
-                        <Badge variant="secondary">
-                          {error.application.name}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center text-sm text-muted-foreground">
-                        <TrendingUp className="h-4 w-4 mr-1" />
-                        {error.viewCount.toLocaleString()}{' '}
-                        {t('common:error.views')}
-                      </div>
-                    </div>
-                    <CardTitle className="text-xl">
-                      <Link
-                        to={`/error/${error.id}`}
-                        className="hover:text-primary transition-colors"
-                      >
-                        {error.code}: {error.title}
-                      </Link>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground line-clamp-3 mb-4">
-                      {error.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <Badge
-                        variant={
-                          error.severity === 'high' ||
-                          error.severity === 'critical'
-                            ? 'destructive'
-                            : error.severity === 'medium'
-                              ? 'default'
-                              : 'outline'
-                        }
-                      >
-                        {error.severity}
-                      </Badge>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span>
-                          {error.solutionCount} {t('common:error.solutions')}
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {new Date(error.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </>
-          )}
+          {resultsContent}
         </div>
       </div>
     </div>

@@ -5,9 +5,9 @@ import { api } from '@/services/api';
 import { toast } from 'react-hot-toast';
 
 interface BookmarkButtonProps {
-  solutionId: string;
-  initialIsBookmarked?: boolean;
-  onBookmarkChange?: (isBookmarked: boolean) => void;
+  readonly solutionId: string;
+  readonly initialIsBookmarked?: boolean;
+  readonly onBookmarkChange?: (isBookmarked: boolean) => void;
 }
 
 export function BookmarkButton({

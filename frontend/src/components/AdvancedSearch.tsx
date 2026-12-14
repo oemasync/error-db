@@ -141,6 +141,7 @@ export function AdvancedSearch() {
       setSearchHistory([]);
       toast.success('Search history cleared');
     } catch (error) {
+      console.error('Failed to clear search history:', error);
       toast.error('Failed to clear search history');
     }
   };
@@ -205,9 +206,9 @@ export function AdvancedSearch() {
                         <h4 className="text-sm font-medium text-muted-foreground mb-2">
                           Suggestions
                         </h4>
-                        {suggestions.map((suggestion, index) => (
+                        {suggestions.map(suggestion => (
                           <button
-                            key={index}
+                            key={`${suggestion.type}:${suggestion.value}`}
                             onClick={() => handleSuggestionClick(suggestion)}
                             className="w-full text-left px-3 py-2 hover:bg-accent rounded-sm flex items-center gap-2"
                           >
@@ -314,17 +315,12 @@ export function AdvancedSearch() {
 
           <Select
             value={filters.hasSolutions?.toString()}
-            onValueChange={value =>
-              setFilters(f => ({
-                ...f,
-                hasSolutions:
-                  value === 'true'
-                    ? true
-                    : value === 'false'
-                      ? false
-                      : undefined,
-              }))
-            }
+            onValueChange={value => {
+              let hasSolutions: boolean | undefined;
+              if (value === 'true') hasSolutions = true;
+              else if (value === 'false') hasSolutions = false;
+              setFilters(f => ({ ...f, hasSolutions }));
+            }}
           >
             <SelectTrigger>
               <SelectValue placeholder="Has Solutions" />

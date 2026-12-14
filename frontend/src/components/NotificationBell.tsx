@@ -24,7 +24,7 @@ interface Notification {
 export function NotificationBell() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -68,6 +68,7 @@ export function NotificationBell() {
       );
       loadUnreadCount();
     } catch (error) {
+      console.error('Failed to mark notification as read:', error);
       toast.error('Failed to mark as read');
     }
   };
@@ -79,6 +80,7 @@ export function NotificationBell() {
       setUnreadCount(0);
       toast.success('All notifications marked as read');
     } catch (error) {
+      console.error('Failed to mark all notifications as read:', error);
       toast.error('Failed to mark all as read');
     }
   };
@@ -118,7 +120,7 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications" disabled={loading}>
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge
@@ -151,11 +153,10 @@ export function NotificationBell() {
             </div>
           ) : (
             notifications.map(notification => (
-              <div
+              <button
+                type="button"
                 key={notification.id}
-                role="button"
-                tabIndex={0}
-                className={`p-3 border-b last:border-b-0 cursor-pointer hover:bg-accent transition-colors ${
+                className={`block w-full text-left p-3 border-b last:border-b-0 cursor-pointer hover:bg-accent transition-colors ${
                   !notification.isRead ? 'bg-accent/50' : ''
                 }`}
                 onClick={() => {
@@ -197,7 +198,7 @@ export function NotificationBell() {
                     <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
                   )}
                 </div>
-              </div>
+              </button>
             ))
           )}
         </div>

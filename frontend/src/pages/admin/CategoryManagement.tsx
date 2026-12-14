@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import CreateCategoryDialog from '@/components/CreateCategoryDialog';
+const SKELETON_IDS_5 = ['sk0', 'sk1', 'sk2', 'sk3', 'sk4'];
 
 interface CategoryWithStats {
   id: string;
@@ -177,70 +178,13 @@ const CategoryManagement: React.FC = () => {
     );
   }
 
-  return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Category Management
-        </h1>
-        <p className="text-muted-foreground">
-          Manage categories and their organization
-        </p>
-      </div>
-
-      {error && (
-        <Card className="mb-6 border-destructive">
-          <CardContent className="pt-6">
-            <div className="text-destructive">{error}</div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4 items-center">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search categories..."
-                  className="pl-10"
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                />
-              </div>
-            </div>
-            <Select value={parentFilter} onValueChange={setParentFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by parent" />
-              </SelectTrigger>
-              <SelectContent>
-                {getParentOptions().map(option => (
-                  <SelectItem key={option.id} value={option.id}>
-                    {option.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={() => setShowCreateDialog(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Category
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Categories</CardTitle>
-          <CardDescription>{pagination.total} categories found</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
+  let content: React.ReactNode;
+  if (loading) {
+    content = (
+<div className="space-y-4">
+              {SKELETON_IDS_5.map(id => (
                 <div
-                  key={i}
+                  key={id}
                   className="flex items-center gap-4 p-4 border rounded-lg"
                 >
                   <Skeleton className="h-12 w-12 rounded-lg" />
@@ -252,8 +196,10 @@ const CategoryManagement: React.FC = () => {
                 </div>
               ))}
             </div>
-          ) : categories.length === 0 ? (
-            <div className="text-center py-8">
+    );
+  } else if (categories.length === 0) {
+    content = (
+<div className="text-center py-8">
               <Folder className="mx-auto h-12 w-12 text-muted-foreground" />
               <h3 className="mt-4 text-lg font-semibold">
                 No categories found
@@ -271,8 +217,10 @@ const CategoryManagement: React.FC = () => {
                 Create Category
               </Button>
             </div>
-          ) : (
-            <div className="space-y-4">
+    );
+  } else {
+    content = (
+<div className="space-y-4">
               {categories.map(category => (
                 <Card key={category.id}>
                   <CardContent className="pt-6">
@@ -371,7 +319,70 @@ const CategoryManagement: React.FC = () => {
                 </Card>
               ))}
             </div>
-          )}
+    );
+  }
+
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">
+          Category Management
+        </h1>
+        <p className="text-muted-foreground">
+          Manage categories and their organization
+        </p>
+      </div>
+
+      {error && (
+        <Card className="mb-6 border-destructive">
+          <CardContent className="pt-6">
+            <div className="text-destructive">{error}</div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card className="mb-6">
+        <CardContent className="pt-6">
+          <div className="flex flex-col sm:flex-row gap-4 items-center">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search categories..."
+                  className="pl-10"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <Select value={parentFilter} onValueChange={setParentFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by parent" />
+              </SelectTrigger>
+              <SelectContent>
+                {getParentOptions().map(option => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button onClick={() => setShowCreateDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Category
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Categories</CardTitle>
+          <CardDescription>{pagination.total} categories found</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {content}
 
           {pagination.pages > 1 && (
             <div className="flex items-center justify-between mt-6">

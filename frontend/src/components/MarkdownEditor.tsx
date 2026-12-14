@@ -50,6 +50,12 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const currentLength = localValue.length;
   const charactersRemaining = maxLength ? maxLength - currentLength : undefined;
   const isOverLimit = maxLength && currentLength > maxLength;
+  let countColorClass = 'text-muted-foreground';
+  if (isOverLimit) {
+    countColorClass = 'text-red-500';
+  } else if (charactersRemaining && charactersRemaining < maxLength! * 0.2) {
+    countColorClass = 'text-yellow-500';
+  }
 
   // Custom toolbar configuration
   const toolbarConfig = showToolbar
@@ -100,16 +106,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           </TabsList>
 
           {showCharacterCount && maxLength && (
-            <div
-              className={cn(
-                'text-sm font-medium',
-                isOverLimit
-                  ? 'text-red-500'
-                  : charactersRemaining && charactersRemaining < maxLength * 0.2
-                    ? 'text-yellow-500'
-                    : 'text-muted-foreground'
-              )}
-            >
+            <div className={cn('text-sm font-medium', countColorClass)}>
               {currentLength} / {maxLength}
               {isOverLimit && ` (${Math.abs(charactersRemaining!)} over limit)`}
             </div>

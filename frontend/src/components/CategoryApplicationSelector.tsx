@@ -62,6 +62,7 @@ const CategoryApplicationSelector: React.FC<
       const response = await api.getCategories({ includeChildren: false });
       setCategories(response.categories);
     } catch (error: unknown) {
+      console.error('Failed to load categories:', error);
       toast({
         title: 'Error',
         description: 'Failed to load categories',
@@ -77,6 +78,7 @@ const CategoryApplicationSelector: React.FC<
       const response = await api.getApplications({ categoryId });
       setApplications(response.applications);
     } catch (error: unknown) {
+      console.error('Failed to load applications:', error);
       toast({
         title: 'Error',
         description: 'Failed to load applications',
