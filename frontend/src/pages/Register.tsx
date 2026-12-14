@@ -44,7 +44,7 @@ const Register: React.FC = () => {
       newErrors.username = t('auth:validation.usernameRequired');
     } else if (formData.username.length < 3) {
       newErrors.username = t('auth:validation.usernameMinLength');
-    } else if (!/^[a-zA-Z0-9_]+$/.test(formData.username)) {
+    } else if (!/^\w+$/.test(formData.username)) {
       newErrors.username = t('auth:validation.usernameInvalidChars');
     }
 

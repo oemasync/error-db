@@ -18,6 +18,51 @@ import { logger } from '../utils/logger';
 
 const router = Router();
 
+type CategoryUpdate = {
+  name?: string;
+  slug?: string;
+  parentId?: string | null;
+  [key: string]: unknown;
+};
+
+/** Returns an error message when name/slug collide with another category. */
+async function findCategoryConflict(id: string, updateData: CategoryUpdate): Promise<boolean> {
+  if (!updateData.name && !updateData.slug) {
+    return false;
+  }
+  const conflictingCategory = await prisma.category.findFirst({
+    where: {
+      id: { not: id },
+      OR: [
+        ...(updateData.name ? [{ name: updateData.name }] : []),
+        ...(updateData.slug ? [{ slug: updateData.slug }] : []),
+      ],
+    },
+  });
+  return conflictingCategory !== null;
+}
+
+/** Returns an error message when parentId is invalid, else null. */
+async function validateCategoryParent(
+  id: string,
+  updateData: CategoryUpdate
+): Promise<string | null> {
+  if (updateData.parentId === undefined) {
+    return null;
+  }
+  if (updateData.parentId === id) {
+    return 'Category cannot be its own parent';
+  }
+  if (!updateData.parentId) {
+    return null;
+  }
+  const parentCategory = await prisma.category.findUnique({
+    where: { id: updateData.parentId as string },
+  });
+  return parentCategory ? null : 'Parent category does not exist';
+}
+
+
 // Get all categories with optional filtering and hierarchy support
 router.get('/', validateQuery(categoryQuerySchema), async (req, res) => {
   try {
@@ -314,55 +359,26 @@ router.put(
       }
 
       // Check for conflicts with other categories
-      if (updateData.name || updateData.slug) {
-        const conflictingCategory = await prisma.category.findFirst({
-          where: {
-            id: { not: id as string },
-            OR: [
-              ...(updateData.name ? [{ name: updateData.name }] : []),
-              ...(updateData.slug ? [{ slug: updateData.slug }] : []),
-            ],
+      if (await findCategoryConflict(id as string, updateData)) {
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'CATEGORY_EXISTS',
+            message: 'Another category with this name or slug already exists',
           },
         });
-
-        if (conflictingCategory) {
-          return res.status(409).json({
-            success: false,
-            error: {
-              code: 'CATEGORY_EXISTS',
-              message: 'Another category with this name or slug already exists',
-            },
-          });
-        }
       }
 
       // Validate parent category exists if provided
-      if (updateData.parentId !== undefined) {
-        if (updateData.parentId === id) {
-          return res.status(400).json({
-            success: false,
-            error: {
-              code: 'INVALID_PARENT',
-              message: 'Category cannot be its own parent',
-            },
-          });
-        }
-
-        if (updateData.parentId) {
-          const parentCategory = await prisma.category.findUnique({
-            where: { id: updateData.parentId },
-          });
-
-          if (!parentCategory) {
-            return res.status(400).json({
-              success: false,
-              error: {
-                code: 'INVALID_PARENT',
-                message: 'Parent category does not exist',
-              },
-            });
-          }
-        }
+      const parentError = await validateCategoryParent(id as string, updateData);
+      if (parentError) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_PARENT',
+            message: parentError,
+          },
+        });
       }
 
       const category = await prisma.category.update({

@@ -248,6 +248,7 @@ export const checkDatabaseHealth = async (): Promise<{
       },
     };
   } catch (error) {
+    logger.error('Database health check failed:', error);
     return {
       status: 'unhealthy',
       responseTime: Date.now() - startTime,

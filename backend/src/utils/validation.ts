@@ -9,7 +9,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
 
 // Error code validation: alphanumeric, underscore, 2-50 chars
-const ERROR_CODE_REGEX = /^[a-zA-Z0-9_]{2,50}$/;
+const ERROR_CODE_REGEX = /^\w{2,50}$/;
 
 // Password requirements: min 8 chars, at least one uppercase, one lowercase, one number, one special char
 const PASSWORD_REGEX =

@@ -242,7 +242,8 @@ export class ExportService {
             return `"${JSON.stringify(value).replace(/"/g, '""')}"`;
           }
           // Escape quotes and wrap in quotes if needed
-          const stringValue = String(value ?? '');
+          const stringValue =
+            value === null || value === undefined ? '' : String(value);
           if (
             stringValue.includes(',') ||
             stringValue.includes('"') ||

@@ -7,7 +7,7 @@ import { logger } from './logger';
  */
 export class SecretManager {
   private static instance: SecretManager;
-  private secrets: Map<
+  private readonly secrets: Map<
     string,
     { value: string; expiresAt?: Date | undefined; rotatedAt: Date }
   > = new Map();
@@ -149,7 +149,7 @@ export class SecretManager {
   public needsRotation(key: string): boolean {
     const secret = this.secrets.get(key);
 
-    if (!secret || !secret.rotatedAt) {
+    if (!secret?.rotatedAt) {
       return false;
     }
 
@@ -248,7 +248,7 @@ export class SecretManager {
       reasons.push('Secret must contain at least one lowercase letter');
     }
 
-    if (!/[0-9]/.test(secret)) {
+    if (!/\d/.test(secret)) {
       reasons.push('Secret must contain at least one number');
     }
 
@@ -308,10 +308,7 @@ export class SecretManager {
       const jsonData = Buffer.from(encryptedData, 'base64').toString('utf8');
       const secretsData = JSON.parse(jsonData);
 
-      for (const [key, value] of Object.entries(secretsData) as [
-        string,
-        unknown,
-      ][]) {
+      for (const [key, value] of Object.entries(secretsData)) {
         this.secrets.set(key, {
           value: value.value,
           expiresAt: value.expiresAt ? new Date(value.expiresAt) : undefined,

@@ -1,7 +1,6 @@
 import * as Sentry from '@sentry/node';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
 import { config } from '../config';
-// import type { SentryEvent } from '@sentry/types';
 
 /**
  * Sentry error tracking and monitoring configuration

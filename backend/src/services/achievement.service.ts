@@ -130,7 +130,7 @@ export class AchievementService {
       if (earnedBadgeIds.has(badge.id)) continue;
 
       const criteria = badge.criteria as unknown as BadgeCriteria;
-      if (!criteria || !criteria.type) continue;
+      if (!criteria?.type) continue;
 
       let shouldAward = false;
 

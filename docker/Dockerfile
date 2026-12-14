@@ -68,11 +68,9 @@ COPY --from=frontend-builder --chown=nextjs:nodejs /app/frontend/package*.json .
 WORKDIR /app/backend
 RUN npm ci --only=production --ignore-scripts
 
-# Generate Prisma client
-RUN npx prisma generate
-
-# Change ownership
-RUN chown -R nextjs:nodejs /app
+# Generate Prisma client and change ownership
+RUN npx prisma generate && \
+    chown -R nextjs:nodejs /app
 
 # Switch to non-root user
 USER nextjs
