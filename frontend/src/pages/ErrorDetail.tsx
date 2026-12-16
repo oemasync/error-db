@@ -66,7 +66,7 @@ const ErrorDetail: React.FC = () => {
   } = useQuery({
     queryKey: ['error-detail', id],
     queryFn: async () => {
-      const response = await api.getErrorById(id as string);
+      const response = await api.getErrorById(id ?? '');
       return response;
     },
     enabled: !!id,
@@ -92,7 +92,7 @@ const ErrorDetail: React.FC = () => {
 
   // Add solution mutation
   const addSolutionMutation = useMutation({
-    mutationFn: (data: CreateSolutionRequest) => api.addSolution(id as string, data),
+    mutationFn: (data: CreateSolutionRequest) => api.addSolution(id ?? '', data),
     onSuccess: () => {
       setSolutionText('');
       setIsSubmitting(false);

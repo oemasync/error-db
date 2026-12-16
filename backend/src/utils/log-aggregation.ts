@@ -1,5 +1,6 @@
 import { createLogger, format, transports } from 'winston';
 import 'winston-daily-rotate-file';
+import type { Request, Response, NextFunction } from 'express';
 import { config } from '../config';
 
 const { combine, timestamp, printf, colorize, errors } = format;
@@ -283,7 +284,7 @@ export const aggregatedLogger = {
 };
 
 // Middleware to add request context to logs
-export const addRequestContext = (req, _res, next) => {
+export const addRequestContext = (req: Request, _res: Response, next: NextFunction) => {
   const requestId =
     req.headers['x-request-id'] || Math.random().toString(36).substring(7);
 
